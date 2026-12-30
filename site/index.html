@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Lammin Pappilan mitattu sää ja päiväkohtainen säähistoria vuodesta 1963.">
+<title>Lammin sääobservatorio</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="app.js"></script>
+</head>
+<body>
+<header><div class="wrap masthead"><a class="brand" href="#etusivu"><span class="mark" aria-hidden="true">☀</span><span>Lammin <strong>sääobservatorio</strong><small>Paikallista säähistoriaa vuodesta 1963</small></span></a><nav aria-label="Päävalikko"><a href="#seuranta">Lämpötilat</a><a href="#ennusteet">Ennustekilpailu</a><a href="#aineisto">Aineisto</a></nav></div></header>
+<main id="etusivu" class="wrap">
+<section class="hero"><div><p class="eyebrow">HÄMEENLINNA &middot; LAMMI PAPPILA</p><h1>Millainen päivä<br> Lammilla oli?</h1><p class="intro">Vuorokauden keskilämpötila verrattuna saman kalenteripäivän mittaushistoriaan.</p></div><div class="datebox"><label for="day">Tarkastelupäivä</label><div class="datecontrols"><button id="prev" aria-label="Edellinen päivä">‹</button><input id="day" type="date" min="2026-01-01" value="2026-12-29"><button id="next" aria-label="Seuraava päivä">›</button></div><button id="latest" class="link">Viimeisin mitattu päivä</button></div></section>
+<p id="status" class="status" role="status">Ladataan havaintoja…</p>
+<section class="metrics" aria-label="Päivän lämpötilat">
+<article class="metric actual"><p>Mitattu keskilämpötila</p><strong id="actual">–</strong><span id="actualNote">Lammi Pappila</span></article>
+<article class="metric warm"><p>Historian lämpimin</p><strong id="high">–</strong><span id="highYears">–</span></article>
+<article class="metric average"><p>Historiallinen keskiarvo</p><strong id="mean">–</strong><span id="sample">–</span></article>
+<article class="metric cold"><p>Historian kylmin</p><strong id="low">–</strong><span id="lowYears">–</span></article>
+</section>
+<div class="under"><span id="detail">–</span><span>Vertailujakso 1963–2025</span></div>
+<section id="seuranta" class="panel">
+<div class="sectionhead"><div><p class="eyebrow">LÄMPÖTILAT</p><h2>Vuorokausi vuorokaudelta</h2></div><div class="ranges" role="group" aria-label="Aikaväli"><button data-range="7">7 pv</button><button data-range="30" class="active">30 pv</button><button data-range="month">Kuukausi</button><button data-range="year">Vuosi</button><button data-range="all">Kaikki</button></div></div>
+<p class="muted" id="rangeLabel"></p>
+<div class="legend"><span><i class="warmkey"></i>Lämpimin</span><span><i class="actualkey"></i>Mitattu</span><span><i class="avgkey"></i>Hist. keskiarvo</span><span><i class="coldkey"></i>Kylmin</span><label><input id="years" type="checkbox" checked> Ennätysvuodet</label></div>
+<div class="chartwrap"><canvas id="chart" role="img" aria-label="Neljä lämpötilakäyrää valitulla aikavälillä"></canvas><div id="tooltip" class="tooltip" hidden></div></div>
+<p class="muted chartnote">Osoita tai napauta käyrän päivää nähdäksesi luvut ja ennätysvuodet. Päivämäärän valitsin toimii myös näppäimistöllä.</p>
+<details><summary>Näytä valitun jakson taulukko</summary><div class="tablewrap"><table><thead><tr><th>Päivä</th><th>Mitattu</th><th>Lämpimin / vuosi</th><th>Keskiarvo</th><th>Kylmin / vuosi</th></tr></thead><tbody id="table"></tbody></table></div></details>
+</section>
+<section id="ennusteet" class="panel forecast"><div><p class="eyebrow">SÄÄENNUSTEKILPAILU</p><h2>Ennuste vastaan todellisuus</h2><p>Vertailu alkoi 28.12.2026. Ennusteiden arkistointi ja pisteytys lisätään seuraavassa vaiheessa. Julkaistaan vain ennen ennustettua päivää tallennettuja ennusteita.</p></div><div class="forecastnote"><strong>Vertailukohta</strong><span>Yr.no, muut palvelut ja historiallinen keskiarvo</span><small>Ei vielä pisteytettyjä ennusteita.</small></div></section>
+<section id="aineisto" class="panel source"><p class="eyebrow">AINEISTO JA MENETELMÄ</p><h2>Oikeita havaintoja, ei arvauksia</h2><p>Hämeenlinna, Lammi Pappila (FMISID 101154). Historialliset ennätykset ja aritmeettiset keskiarvot perustuvat saatavilla oleviin vuorokausikeskilämpötiloihin ajalta 1.7.1963–31.12.2025. Päivittäinen seuranta alkaa 1.1.2026. Puuttuvat mittaukset eivät ole nollia: ne jätetään pois laskennasta ja käyrään jää katkos.</p><p>Ennätysvuosien tasatuloksissa näytämme kaikki vuodet. Historiallinen vaihteluväli on eri vuosien saman kalenteripäivän vuorokausikeskiarvojen minimi ja maksimi, ei päivän alin tai ylin hetkellinen lämpötila.</p><p>Lähde: <a href="https://www.ilmatieteenlaitos.fi/avoin-data">Ilmatieteen laitoksen avoin data, sääasemahavainnot</a> · <a href="https://creativecommons.org/licenses/by/4.0/deed.fi">CC BY 4.0</a>. Aineistoa on yhdistetty ja siitä on laskettu tilastoja.</p><div class="download"><a href="data/observations.json" download>↓ Päivittäiset havainnot (JSON)</a><a href="data/baseline.json" download>↓ Historiallinen kalenteritilasto (JSON)</a></div></section>
+</main><footer><div class="wrap"><span>Lammin sääobservatorio</span><span>Riippumaton paikallinen harrastusprojekti · <a href="https://github.com/timmysorri/lammin-saa">GitHub</a></span></div></footer>
+</body></html>
