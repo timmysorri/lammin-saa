@@ -28,8 +28,11 @@ def fetch(start,end):
                 root=ET.fromstring(response.read())
             name=lambda e:e.tag.rsplit("}",1)[-1]
             fields=[e.attrib["name"] for e in root.iter() if name(e)=="field"]
-            positions=next(e.text.split() for e in root.iter() if name(e)=="positions")
-            values=next(e.text.split() for e in root.iter() if name(e)=="doubleOrNilReasonTupleList")
+            positions=next((e.text.split() for e in root.iter() if name(e)=="positions" and e.text),None)
+            values=next((e.text.split() for e in root.iter() if name(e)=="doubleOrNilReasonTupleList" and e.text),None)
+            if positions is None or values is None:
+                details=" ".join(" ".join(e.itertext()).strip() for e in root.iter() if name(e)=="ExceptionText")
+                raise ValueError(f"FMI response missing observation data ({name(root)}): {details[:300] or 'no exception details'}")
             if not set(FIELDS).issubset(fields) or len(positions)%3 or len(values)!=len(positions)//3*len(fields):
                 raise ValueError("Unexpected FMI response dimensions")
             out={}
@@ -45,8 +48,8 @@ def fetch(start,end):
             return out
         except Exception as exc:
             if attempt==2:raise
-            print("Retry:",exc)
-            time.sleep(3*(attempt+1))
+            print(f"Retry {attempt+1}: {type(exc).__name__}: {exc}",flush=True)
+            time.sleep(15*(attempt+1))
 
 def main():
     parser=argparse.ArgumentParser()

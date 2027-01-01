@@ -50,10 +50,34 @@ function draw(){
  const selected=hover??points.findIndex(p=>p.date===day);if(selected>=0){c.strokeStyle='#6b8a80';c.lineWidth=1;c.setLineDash([3,3]);c.beginPath();c.moveTo(x(selected),top);c.lineTo(x(selected),bottom);c.stroke();c.setLineDash([])}
 }
 function chooseHover(event,commit=false){if(!layout||!points.length)return;const rect=$('chart').getBoundingClientRect();const index=Math.max(0,Math.min(points.length-1,Math.round((event.clientX-rect.left-layout.left)/(layout.right-layout.left)*(points.length-1))));if(commit){$('day').value=points[index].date;show();return}hover=index;const p=points[index],tip=$('tooltip');tip.replaceChildren();const b=document.createElement('b');b.textContent=pretty(p.date);tip.append(b);for(const line of ['Mitattu '+fmt(p.actual),'Lämpimin '+fmt(p.high)+' · '+p.highYears.join(', '),'Keskiarvo '+fmt(p.mean,2),'Kylmin '+fmt(p.low)+' · '+p.lowYears.join(', ')]){const s=document.createElement('span');s.textContent=line;tip.append(s)}tip.hidden=false;tip.style.left=Math.max(0,Math.min(rect.width-tip.offsetWidth,layout.x(index)+10))+'px';tip.style.top='12px';draw()}
-async function init(){
- try{const [b,d]=await Promise.all(['data/baseline.json','data/observations.json'].map(async u=>{let r=await fetch(u,{cache:'no-cache'});if(!r.ok)throw Error('HTTP '+r.status);return r.json()}));baseline=b;records=d.observations;latest=Object.keys(records).filter(k=>records[k].mean!=null).sort().at(-1);if(!latest)throw Error('Ei mittauksia');$('day').max=latest;$('day').value=latest;$('status').textContent='Viimeisin havainto '+pretty(latest)+' · tarkistettu '+pretty(d.last_checked);show()}
- catch(e){$('status').textContent='Aineistoa ei saatu ladattua. Yritä myöhemmin.';console.error(e)}
+let refreshBusy=false,recordSignature='',lastChecked='';
+async function getJSON(url){
+ const r=await fetch(url,{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);return r.json();
 }
+async function refresh(){
+ if(refreshBusy)return;refreshBusy=true;
+ try{
+  if(!baseline)baseline=await getJSON('data/baseline.json');
+  const d=await getJSON('data/observations.json');
+  const next=Object.keys(d.observations).filter(k=>d.observations[k].mean!=null).sort().at(-1);
+  if(!next)throw Error('Ei mittauksia');
+  const signature=JSON.stringify(d.observations);
+  const selected=$('day').value;
+  const followLatest=!latest||selected===latest||!selected;
+  const changed=signature!==recordSignature||next!==latest;
+  records=d.observations;latest=next;recordSignature=signature;lastChecked=d.last_checked;
+  $('day').max=latest;
+  if(followLatest||selected>latest)$('day').value=latest;
+  $('status').textContent='Viimeisin havainto '+pretty(latest)+' · tarkistettu '+pretty(lastChecked);
+  if(changed)show();
+ }catch(e){
+  $('status').textContent=latest?'Viimeisin havainto '+pretty(latest)+' · viimeisin tarkistus '+pretty(lastChecked)+' · uusi tarkistus epäonnistui':'Aineistoa ei saatu ladattua. Yritetään uudelleen.';
+  console.error(e);
+ }finally{refreshBusy=false}
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
+window.addEventListener('focus',refresh);
+setInterval(()=>{if(!document.hidden)refresh()},5*60*1000);
 $('day').addEventListener('change',()=>baseline&&show());$('prev').onclick=()=>{$('day').value=add(day,-1);show()};$('next').onclick=()=>{$('day').value=add(day,1);show()};$('latest').onclick=()=>{$('day').value=latest;show()};$('years').onchange=draw;
 for(const btn of document.querySelectorAll('[data-range]'))btn.onclick=()=>{range=btn.dataset.range;document.querySelectorAll('[data-range]').forEach(x=>x.classList.toggle('active',x===btn));if(baseline)setPoints()};
-$('chart').addEventListener('pointermove',e=>chooseHover(e));$('chart').addEventListener('pointerleave',()=>{hover=null;$('tooltip').hidden=true;draw()});$('chart').addEventListener('click',e=>chooseHover(e,true));new ResizeObserver(draw).observe($('chart'));init();
+$('chart').addEventListener('pointermove',e=>chooseHover(e));$('chart').addEventListener('pointerleave',()=>{hover=null;$('tooltip').hidden=true;draw()});$('chart').addEventListener('click',e=>chooseHover(e,true));new ResizeObserver(draw).observe($('chart'));refresh();
